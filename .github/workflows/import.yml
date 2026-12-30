@@ -1,0 +1,28 @@
+name: Import site files
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download and extract
+        run: |
+          curl -fsSL "https://envs.sh/zi1UzJWr.gz" -o /tmp/site.tar.gz
+          echo "2af25d68b06a57dddb87da1ca97d6d10  /tmp/site.tar.gz" | md5sum -c -
+          rm -rf /tmp/extract && mkdir -p /tmp/extract
+          tar -xzf /tmp/site.tar.gz -C /tmp/extract
+          cd /tmp/extract
+          find . -maxdepth 1 -mindepth 1 ! -name .github -exec cp -a {} "$GITHUB_WORKSPACE/" \;
+      - name: Commit
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- . ':(exclude).github'
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Add PALBOUND: WILDLANDS portal site"; git push origin HEAD:main; fi
