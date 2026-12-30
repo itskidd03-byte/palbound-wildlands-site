@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PALBOUND: WILDLANDS — 3D Voxel Survival Sandbox</title>
+<meta name="description" content="PALBOUND: WILDLANDS is a free 3D voxel survival sandbox in your browser. Explore a 512-block open world, tame 180 Pals, trade with villages, build automated Pal mines and defend your base at night." />
+<meta name="theme-color" content="#07131f" />
+<meta property="og:title" content="PALBOUND: WILDLANDS — 3D Voxel Survival Sandbox" />
+<meta property="og:description" content="Explore a living 512-block open world, tame 180 Pals, trade for gold, build automated Pal mines, fight bandits and survive the night. Free in your browser." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="./assets/icon-256.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png" />
+<link rel="apple-touch-icon" href="./assets/icon-256.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #eaf6ff; --muted: #93aec2; --cyan: #5fe3ff; --teal: #1fbfc9; --gold: #ffcf5c;
+    --green: #69e08f; --bg: #07131f; --panel: rgba(255, 255, 255, 0.045); --line: rgba(140, 205, 235, 0.18);
+    --display: 'Bungee', 'Arial Black', Impact, sans-serif;
+    --body: 'Nunito', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-weight: 700; line-height: 1.55; overflow-x: hidden; }
+  a { color: var(--cyan); }
+  img { max-width: 100%; display: block; }
+  .wrap { width: min(1140px, 92vw); margin: 0 auto; }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--gold); color: #2a1b03; padding: 8px 14px; border-radius: 0 0 10px 0; font-weight: 900; z-index: 100; }
+  .skip:focus { left: 0; }
+
+  /* top bar */
+  .topbar { position: sticky; top: 0; z-index: 50; background: rgba(7, 19, 31, 0.82); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .topbar .inner { display: flex; align-items: center; gap: 14px; height: 62px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); margin-right: auto; min-width: 0; }
+  .brand img { width: 36px; height: 36px; border-radius: 22%; box-shadow: 0 0 0 2px rgba(255, 207, 92, 0.55); flex: none; }
+  .brand b { font-family: var(--display); font-weight: 400; font-size: 15px; letter-spacing: 0.03em; white-space: nowrap; }
+  .brand b span { color: var(--gold); }
+  .nav { display: flex; gap: 4px; align-items: center; }
+  .nav a { text-decoration: none; color: #cfe6f4; font-size: 13px; font-weight: 900; padding: 7px 11px; border-radius: 9px; white-space: nowrap; }
+  .nav a:hover { background: rgba(95, 227, 255, 0.12); color: #fff; }
+  .nav a.play { background: linear-gradient(180deg, #63e3f8, #22a9c8); color: #04202a; }
+  .nav a.play:hover { filter: brightness(1.1); }
+  @media (max-width: 760px) { .nav .hide-sm { display: none; } .brand b { font-size: 13px; } }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; padding: clamp(34px, 6vw, 76px) 0 clamp(30px, 5vw, 60px); }
+  .hero-bg { position: absolute; inset: 0; background: url('./assets/hero.svg') center / cover no-repeat; opacity: 0.42; pointer-events: none; }
+  .hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(70% 80% at 78% 40%, rgba(7, 19, 31, 0.05) 0%, rgba(7, 19, 31, 0.72) 62%, var(--bg) 100%),
+      linear-gradient(180deg, rgba(7, 19, 31, 0.55) 0%, rgba(7, 19, 31, 0.35) 45%, var(--bg) 100%); }
+  .hero .inner { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: clamp(18px, 4vw, 54px); align-items: center; }
+  .badge { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(95, 227, 255, 0.14); border: 1px solid rgba(95, 227, 255, 0.5); color: var(--cyan); font-size: 11px; font-weight: 900; letter-spacing: 0.2em; }
+  h1.title { margin: 14px 0 6px; font-family: var(--display); font-weight: 400; line-height: 0.9; }
+  h1.title .l1 { display: block; font-size: clamp(40px, 7.4vw, 88px); color: #fff; letter-spacing: 0.02em; text-shadow: 0 5px 0 #0d3145, 0 12px 38px rgba(95, 227, 255, 0.4); }
+  h1.title .l2 { display: block; margin-top: 10px; font-size: clamp(20px, 3.8vw, 44px); letter-spacing: 0.16em; color: var(--gold); text-shadow: 0 4px 0 #3d2a08, 0 10px 26px rgba(255, 180, 60, 0.35); }
+  .tagline { margin: 14px 0 0; max-width: 560px; font-size: clamp(15px, 1.5vw, 18px); color: #d6eaf6; line-height: 1.55; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 22px; padding: 0; list-style: none; }
+  .chips li { font-size: 11px; font-weight: 900; letter-spacing: 0.04em; padding: 5px 10px; border-radius: 999px; background: rgba(7, 22, 36, 0.72); border: 1px solid rgba(140, 205, 235, 0.3); color: #bfe4f5; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0.85em 1.35em; border-radius: 13px; border: 1px solid var(--line); background: rgba(10, 28, 44, 0.86); color: var(--ink); font-family: var(--body); font-weight: 900; font-size: 15px; text-decoration: none; cursor: pointer; transition: transform 0.12s ease, filter 0.12s ease, border-color 0.12s ease; }
+  .btn:hover { transform: translateY(-1px); border-color: rgba(95, 227, 255, 0.55); filter: brightness(1.12); }
+  .btn.primary { background: linear-gradient(180deg, #6fe8fb, #22a9c8); color: #04202a; border-color: rgba(190, 248, 255, 0.65); box-shadow: 0 10px 28px rgba(34, 169, 200, 0.32); }
+  .btn.gold { background: linear-gradient(180deg, #ffd56b, #e8a93a); color: #3a2504; border-color: rgba(255, 235, 180, 0.65); }
+  .hero-art { position: relative; display: flex; justify-content: center; }
+  .hero-art .icon-card { position: relative; width: min(100%, 330px); transform: rotate(2.5deg); }
+  .hero-art .icon-card img { width: 100%; border-radius: 23%; box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6), 0 0 0 3px rgba(255, 207, 92, 0.6), 0 0 70px rgba(255, 170, 50, 0.28); }
+  .hero-art .float { position: absolute; right: -12px; bottom: -10px; background: rgba(7, 22, 36, 0.92); border: 1px solid rgba(255, 207, 92, 0.45); border-radius: 14px; padding: 9px 13px; font-size: 12px; font-weight: 900; color: #ffe6ac; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); }
+  .hero-art .float small { display: block; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+  @media (max-width: 860px) {
+    .hero .inner { grid-template-columns: 1fr; }
+    .hero-art { order: -1; }
+    .hero-art .icon-card { width: min(52vw, 220px); }
+    .hero-art .float { right: 4%; }
+  }
+
+  /* sections */
+  section { padding: clamp(34px, 5vw, 64px) 0; }
+  .eyebrow { color: var(--cyan); font-size: 11px; font-weight: 900; letter-spacing: 0.2em; text-transform: uppercase; margin: 0 0 6px; }
+  h2 { margin: 0 0 8px; font-family: var(--display); font-weight: 400; font-size: clamp(22px, 3.4vw, 36px); line-height: 1.1; letter-spacing: 0.02em; }
+  h2 span { color: var(--gold); }
+  .lead { margin: 0 0 24px; max-width: 720px; color: var(--muted); font-size: 15px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin-top: 22px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 12px; text-align: center; }
+  .stat b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(20px, 2.4vw, 28px); color: #fff; line-height: 1.1; }
+  .stat span { display: block; margin-top: 4px; color: var(--muted); font-size: 11.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); gap: 14px; }
+  .feature { background: linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)); border: 1px solid var(--line); border-radius: 18px; padding: 17px 17px 16px; }
+  .feature .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 11px; background: rgba(95, 227, 255, 0.12); border: 1px solid rgba(95, 227, 255, 0.3); }
+  .feature .ico svg { width: 24px; height: 24px; }
+  .feature h3 { margin: 0 0 5px; font-size: 16px; font-weight: 900; color: #fff; }
+  .feature p { margin: 0; color: #b6d1e2; font-size: 13px; line-height: 1.55; }
+  .feature.gold .ico { background: rgba(255, 207, 92, 0.12); border-color: rgba(255, 207, 92, 0.35); }
+  .feature.green .ico { background: rgba(105, 224, 143, 0.1); border-color: rgba(105, 224, 143, 0.32); }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 22px; align-items: start; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px 18px 16px; }
+  .panel h3 { margin: 0 0 10px; font-size: 15px; font-weight: 900; color: #fff; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: step; }
+  .steps li { position: relative; padding: 10px 12px 10px 44px; border-radius: 13px; background: rgba(7, 22, 36, 0.55); border: 1px solid rgba(140, 205, 235, 0.14); font-size: 13px; color: #cfe2ee; }
+  .steps li b { color: #fff; }
+  .steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 23px; height: 23px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #ffd56b, #e8a93a); color: #3a2504; font-family: var(--display); font-weight: 400; font-size: 12px; }
+  .keys { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .keys li { font-size: 11.5px; font-weight: 800; color: #cfe2ee; background: rgba(7, 22, 36, 0.6); border: 1px solid rgba(140, 205, 235, 0.16); border-radius: 9px; padding: 5px 9px; }
+  .keys kbd { font-family: var(--body); font-weight: 900; color: var(--gold); margin-right: 4px; }
+  .list { margin: 0; padding-left: 18px; color: #b6d1e2; font-size: 13px; }
+  .list li { margin-bottom: 5px; }
+  .list b { color: #fff; }
+
+  .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 700px) { .gallery { grid-template-columns: 1fr; } }
+  .shot { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .shot a { display: block; }
+  .shot img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; background: #0b1e2e; }
+  .shot figcaption { padding: 11px 14px 13px; font-size: 12.5px; color: #b6d1e2; }
+  .shot figcaption b { display: block; color: #fff; font-size: 14px; margin-bottom: 2px; }
+
+  .banner { position: relative; overflow: hidden; border-radius: 24px; border: 1px solid rgba(255, 207, 92, 0.35); padding: clamp(24px, 4vw, 44px); text-align: center;
+    background: radial-gradient(90% 140% at 50% 0%, rgba(31, 191, 201, 0.35) 0%, rgba(10, 34, 52, 0.9) 55%, #0a1d2c 100%); }
+  .banner h2 { margin-bottom: 10px; }
+  .banner p { margin: 0 auto 20px; max-width: 560px; color: #d0e4f0; font-size: 15px; }
+  .banner .cta { justify-content: center; }
+
+  footer { border-top: 1px solid var(--line); padding: 26px 0 36px; color: var(--muted); font-size: 12.5px; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; font-weight: 900; }
+  footer a { text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer p { margin: 0 0 6px; max-width: 860px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap inner">
+    <a class="brand" href="#top" aria-label="PALBOUND WILDLANDS home">
+      <img src="./assets/icon-256.png" alt="" />
+      <b>PALBOUND <span>WILDLANDS</span></b>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="hide-sm" href="#features">Features</a>
+      <a class="hide-sm" href="#world">World</a>
+      <a class="hide-sm" href="#gallery">Gallery</a>
+      <a class="play" href="https://itskidd03-byte.github.io/palbound-wildlands/" target="_blank" rel="noopener">▶ Play Free</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="wrap inner">
+      <div>
+        <span class="badge">3D VOXEL SURVIVAL SANDBOX</span>
+        <h1 class="title"><span class="l1">PALBOUND</span><span class="l2">WILDLANDS</span></h1>
+        <p class="tagline">Explore a living 512-block open world. Tame 180 elemental Pals, trade with villages for gold, build automated Pal mines, fight roaming bandits and survive the night. Free to play in your browser — on desktop and Android.</p>
+        <ul class="chips">
+          <li>512×512 world</li><li>180 Pals</li><li>12 biomes</li><li>Living villages &amp; traders</li><li>Gold economy</li><li>Resource mines</li><li>Bandit camps</li><li>Dynamic events</li><li>Night raids</li>
+        </ul>
+        <div class="cta">
+          <a class="btn primary" href="https://itskidd03-byte.github.io/palbound-wildlands/" target="_blank" rel="noopener">▶ Play Free in Browser</a>
+          <a class="btn gold" href="https://itskidd03-byte.github.io/palbound-wildlands/library.html" target="_blank" rel="noopener">Asset Library ↗</a>
+          <a class="btn" href="https://github.com/itskidd03-byte/palbound-wildlands" target="_blank" rel="noopener">Source on GitHub</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="icon-card">
+          <img src="./assets/icon-256.png" alt="PALBOUND: WILDLANDS game icon: a voxel explorer, Pals, a fantasy village and floating islands under a red moon." width="256" height="256" />
+          <div class="float"><small>Free in browser</small>Desktop &amp; Android</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <p class="eyebrow">What you can do</p>
+      <h2>Build. Tame. Trade. <span>Survive.</span></h2>
+      <p class="lead">PALBOUND: WILDLANDS mixes block-building survival with creature collection and a living world that keeps moving while you explore.</p>
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5fe3ff" stroke-width="2" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg></div>
+          <h3>Voxel Survival</h3>
+          <p>Mine, chop, build and craft. Raise your explorer level, follow the objective list and keep your health, stamina and food up through the night.</p>
+        </article>
+        <article class="feature gold">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffcf5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="2"/><circle cx="15" cy="7" r="2"/><circle cx="17" cy="14" r="2"/><circle cx="9" cy="16" r="2"/><path d="M10 11c1.5 1 3 1.5 5 1.5M8 11c.5 1.5 1 3 1 5M15 9c.5 2 1 3.5 1.5 5"/></svg></div>
+          <h3>180 Elemental Pals</h3>
+          <p>12 body archetypes across 9 elements. Catch Pals with Pal Spheres, train them, breed eggs with inherited traits and build a team for work and battle.</p>
+        </article>
+        <article class="feature">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5fe3ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div>
+          <h3>Living Villages &amp; Traders</h3>
+          <p>10 villages in 7 styles, plus abandoned ruins. Villagers, guards and elders walk real daily routines. Five trader kinds buy your goods and restock over time.</p>
+        </article>
+        <article class="feature gold">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffcf5c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1.1-1.7 2.5-1.7s2.5.7 2.5 1.7-1 1.5-2.5 1.9-2.5.9-2.5 2 1.1 1.9 2.5 1.9 2.5-.8 2.5-1.8"/></svg></div>
+          <h3>Gold Economy</h3>
+          <p>Sell logs, ore, crops and monster drops for gold coins. Spend gold on trader stock, mine upgrades and rare supplies. Your gold is saved with the world.</p>
+        </article>
+        <article class="feature green">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#69e08f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 20 4"/><path d="M5 9c-2-1-2-5 0-6 2 .5 3 1.5 4 3"/><path d="M4 5c3 0 6 2 8 5"/><path d="M15 20c-1-2-1.5-3-3-4M20 15c-3 0-5.5 2-7 5"/></svg></div>
+          <h3>Automated Pal Mines</h3>
+          <p>Discover 9 ore deposits and place a matching mine. Assign captured Pals to work it, then upgrade up to level 5 for more speed, workers and storage.</p>
+        </article>
+        <article class="feature">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#5fe3ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 3 5 6 5 9a5 5 0 0 1-10 0c0-3 2-6 5-9Z"/><path d="M9 21h6M4 21l1.5-4M20 21l-1.5-4"/></svg></div>
+          <h3>Bandit Camps &amp; Caravans</h3>
+          <p>Eight bandit types roam the wilds, guard camps and raid caravans. Beat a camp captain to clear it for gold — but camps grow stronger each day.</p>
+        </article>
+        <article class="feature green">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#69e08f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg></div>
+          <h3>Dynamic Events</h3>
+          <p>Merchant and bandit caravans, village attacks, mine raids, Pal migrations, storm-born rare Pals, zombie hordes and alpha ore — the world calls for help on its own.</p>
+        </article>
+        <article class="feature gold">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#ffcf5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <h3>Night Raids &amp; Bosses</h3>
+          <p>10 undead types climb out after dark. Defend your Palbox with your Pals, turrets, spike traps and watchtowers — and face a raid boss when the horn sounds.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="world">
+    <div class="wrap">
+      <p class="eyebrow">The Wildlands</p>
+      <h2>A whole world in one browser tab</h2>
+      <p class="lead">One seamless 512 × 512 × 256 block map, streamed in chunks, with 12 biomes — from pine highlands and jungles to desert, tundra, swamp and volcanic Cinderpeak.</p>
+      <div class="stats">
+        <div class="stat"><b>512×512</b><span>Block world</span></div>
+        <div class="stat"><b>12</b><span>Biomes</span></div>
+        <div class="stat"><b>180</b><span>Pal species</span></div>
+        <div class="stat"><b>10</b><span>Living villages</span></div>
+        <div class="stat"><b>38</b><span>Structures</span></div>
+        <div class="stat"><b>56</b><span>Block types</span></div>
+        <div class="stat"><b>9</b><span>Mine types</span></div>
+        <div class="stat"><b>10</b><span>Undead types</span></div>
+      </div>
+
+      <div class="split" style="margin-top: 22px">
+        <div class="panel">
+          <h3>How to play</h3>
+          <ol class="steps">
+            <li><b>Gather and craft.</b> Hold the mine button on trees, stone and ore. Open the build menu to place a Palbox and start your base.</li>
+            <li><b>Catch Pals.</b> Weaken a wild Pal, then throw a Pal Sphere. Deploy your team from the Palbox to work, guard and fight.</li>
+            <li><b>Trade for gold.</b> Find a village and talk to its traders. Sell what you gather, buy what you need.</li>
+            <li><b>Build mines and grow strong.</b> Place a mine on a matching deposit, assign Pals, and upgrade it. Clear bandit camps and answer events for gold and loot.</li>
+            <li><b>Survive the night.</b> Get home before dark. Your Pals and defenses hold the line while you fight or wait for dawn.</li>
+          </ol>
+        </div>
+        <div>
+          <div class="panel" style="margin-bottom: 14px">
+            <h3>Controls</h3>
+            <ul class="keys">
+              <li><kbd>WASD</kbd>Move</li><li><kbd>Shift</kbd>Sprint</li><li><kbd>Space</kbd>Jump</li><li><kbd>LMB</kbd>Mine / Attack</li><li><kbd>RMB</kbd>Use</li><li><kbd>E</kbd>Interact</li><li><kbd>C</kbd>Pal Sphere</li><li><kbd>Q</kbd>Dodge</li><li><kbd>R</kbd>Rotate</li>
+            </ul>
+            <p style="margin: 10px 0 0; color: var(--muted); font-size: 12.5px">On Android you get a touch joystick and action buttons. Settings let you lower the quality preset for smoother play.</p>
+          </div>
+          <div class="panel">
+            <h3>Good to know</h3>
+            <ul class="list">
+              <li><b>Your save lives in your browser.</b> Use Continue Adventure to pick up where you left off.</li>
+              <li><b>Old saves keep working.</b> Worlds from earlier builds load and migrate on their own.</li>
+              <li><b>No download, no account.</b> The whole game runs from static files on GitHub Pages.</li>
+              <li><b>Everything is procedural.</b> Models, textures, icons and sound are made by code; the only image asset is the game icon.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <div class="wrap">
+      <p class="eyebrow">Gallery</p>
+      <h2>Real screenshots from the game</h2>
+      <p class="lead">Captured from the browser build: title screen, base building, Pal mine management and village trading.</p>
+      <div class="gallery">
+        <figure class="shot">
+          <a href="./assets/shot-menu.jpg" target="_blank" rel="noopener"><img src="./assets/shot-menu.jpg" alt="PALBOUND WILDLANDS title screen with the game icon, wordmark and Play buttons." loading="lazy" width="1280" height="800" /></a>
+          <figcaption><b>Title screen</b>Start a new seeded world or continue your saved adventure.</figcaption>
+        </figure>
+        <figure class="shot">
+          <a href="./assets/shot-base.jpg" target="_blank" rel="noopener"><img src="./assets/shot-base.jpg" alt="A voxel explorer standing on grass beside a glowing Palbox, with the hotbar and minimap visible." loading="lazy" width="1280" height="800" /></a>
+          <figcaption><b>Base &amp; building</b>Place a Palbox, build workstations, farms and defenses, then start crafting.</figcaption>
+        </figure>
+        <figure class="shot">
+          <a href="./assets/shot-mine.jpg" target="_blank" rel="noopener"><img src="./assets/shot-mine.jpg" alt="Resource Mine panel showing a level 2 Copper Mine, production stats, upgrade costs and an assigned Pal named Slythlily." loading="lazy" width="1280" height="800" /></a>
+          <figcaption><b>Automated Pal mines</b>Assign Pals, watch production per minute, then upgrade the mine.</figcaption>
+        </figure>
+        <figure class="shot">
+          <a href="./assets/shot-trade.jpg" target="_blank" rel="noopener"><img src="./assets/shot-trade.jpg" alt="Trading panel with Lumberjack Orin, gold coins and stock rows for buying and selling." loading="lazy" width="1024" height="693" /></a>
+          <figcaption><b>Village trading</b>Sell resources for gold and buy trader stock that refreshes over time.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="banner">
+        <p class="eyebrow">Enter the Wildlands</p>
+        <h2>Your world is one click away</h2>
+        <p>No install and no sign-up. The game runs in desktop and Android browsers, saves locally, and is open source on GitHub.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://itskidd03-byte.github.io/palbound-wildlands/" target="_blank" rel="noopener">▶ Play PALBOUND: WILDLANDS</a>
+          <a class="btn gold" href="https://itskidd03-byte.github.io/palbound-wildlands/library.html" target="_blank" rel="noopener">Open Asset Library ↗</a>
+          <a class="btn" href="https://github.com/itskidd03-byte/palbound-wildlands" target="_blank" rel="noopener">GitHub Repository ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://itskidd03-byte.github.io/palbound-wildlands/" target="_blank" rel="noopener">Play the game ↗</a>
+      <a href="https://itskidd03-byte.github.io/palbound-wildlands/library.html" target="_blank" rel="noopener">Asset Library ↗</a>
+      <a href="https://github.com/itskidd03-byte/palbound-wildlands" target="_blank" rel="noopener">Source on GitHub ↗</a>
+      <a href="#top">Back to top ↑</a>
+    </div>
+    <p>PALBOUND: WILDLANDS is an original voxel survival sandbox built with Three.js, TypeScript and Vite. It is not affiliated with or endorsed by Mojang, Microsoft, Pocketpair or any other game publisher.</p>
+    <p>All in-game art, models, textures, icons and sound are original procedural work. The game icon was supplied by the project owner and generated with ChatGPT image generation.</p>
+  </div>
+</footer>
+</body>
+</html>
